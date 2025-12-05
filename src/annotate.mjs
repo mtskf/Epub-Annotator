@@ -216,7 +216,8 @@ function lastWords(s, n = 8) {
 }
 
 function stripIgnoredChars(text) {
-  return text.replace(/[\\,]/g, '');
+  // Ignore punctuation that often moves around (commas, backslashes, periods).
+  return text.replace(/[\\,\\.]/g, '');
 }
 
 function isWithinSingleCharDifference(a, b) {
