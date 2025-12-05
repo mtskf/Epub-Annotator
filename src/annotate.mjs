@@ -215,20 +215,58 @@ function lastWords(s, n = 8) {
   return parts.slice(-n).join(' ');
 }
 
+function stripIgnoredChars(text) {
+  return text.replace(/[\\,]/g, '');
+}
+
+function isWithinSingleCharDifference(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let diffs = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i += 1;
+      j += 1;
+      continue;
+    }
+    diffs += 1;
+    if (diffs > 1) return false;
+    if (a.length > b.length) {
+      i += 1;
+    } else if (b.length > a.length) {
+      j += 1;
+    } else {
+      i += 1;
+      j += 1;
+    }
+  }
+  if (i < a.length || j < b.length) {
+    diffs += 1;
+  }
+  return diffs <= 1;
+}
+
 function validatePreserveSource(src, annotated) {
   const srcNorm = normalizeWhitespace(normalizeDashSpacing(src.trim()));
   let body = annotated.replace(FOOTNOTE_DEF_BLOCK_RE, '');
   body = body.replace(FOOTNOTE_REF_RE, '');
   const bodyNorm = normalizeWhitespace(normalizeDashSpacing(body));
-  if (!srcNorm) return true;
-  if (bodyNorm.includes(srcNorm)) return true;
-  const fw = firstWords(srcNorm);
-  const lw = lastWords(srcNorm);
-  const start = bodyNorm.indexOf(fw);
-  const end = bodyNorm.lastIndexOf(lw);
+  const srcComparable = stripIgnoredChars(srcNorm);
+  const bodyComparable = stripIgnoredChars(bodyNorm);
+  if (!srcComparable) return true;
+  if (bodyComparable.includes(srcComparable)) return true;
+  const fw = firstWords(srcComparable);
+  const lw = lastWords(srcComparable);
+  const start = bodyComparable.indexOf(fw);
+  const end = bodyComparable.lastIndexOf(lw);
   if (start !== -1 && end !== -1 && end > start) {
-    const window = bodyNorm.slice(start, end + lw.length);
-    if (window.includes(srcNorm)) return true;
+    const window = bodyComparable.slice(start, end + lw.length);
+    if (window.includes(srcComparable)) return true;
+  }
+  if (isWithinSingleCharDifference(srcComparable, bodyComparable)) {
+    return true;
   }
   return false;
 }
